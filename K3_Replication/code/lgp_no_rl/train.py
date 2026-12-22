@@ -13,16 +13,14 @@ from gpu_uav_env import DEVICE, GpuUAVEnvironment
 from lgp_scorer import count_dependent_features, decode_program_to_str, get_feature_names
 from mission import run_mission
 from settings import CONFIG, PROTOCOL, TRAIN_DIR, datasets, load_checkpoint, set_global_seed
+from reevaluation import reevaluation_names
 
 
 def map_groups(envs, config):
-    # Original main_V5 curriculum and full reevaluation set. Preferred IDs are
-    # drawn from the hard group first, then filled by decreasing sample count.
+    # Sample counts determine only the regular training curriculum.
     small = [name for name, env in envs.items() if env.N_samples <= 30] or list(envs)
     large = [name for name, env in envs.items() if env.N_samples > 30] or list(envs)
-    priority = [name for name in config.post_filter_full_map_stems if name in large]
-    by_size = sorted(envs, key=lambda name: (-envs[name].N_samples, name))
-    audit = list(dict.fromkeys(priority + by_size))[:4]
+    audit = reevaluation_names(config.post_filter_full_map_stems, envs)
     return small, large, audit
 
 

@@ -2,11 +2,13 @@
 
 This package accompanies *Learning Symbolic Scoring Functions for Constrained Unmanned Aerial Vehicle Coverage Planning*. It covers the medium-coverage setting. Each sample requires two distinct viewpoint–direction pairs. A mission succeeds when the UAV completes coverage and returns to its start within 600 actions.
 
-## Version and scope
+## Model selection
 
-This is an adapted implementation for new runs. The shared LGP planner follows the K = 3 release for ranking candidate trajectories, selecting programs for reevaluation, updating the archive and saving the associated policy. The coverage target remains K = 2. The individual baselines retain their own scoring rules.
+Methods with four-scene reevaluation use `308`, `44`, `296`, and `52` by default.
 
-The low- and medium-coverage results in the paper come from the original experiments. This adaptation has not been trained or evaluated against those results. Ranking can change the executed actions and the trained program. The package contains no pretrained checkpoints.
+## Scope of replication
+
+The paper reports results from the original training implementation. This package provides an adapted planner without pretrained checkpoints. Its numerical agreement with the reported results has not been verified.
 
 ## What the data cover
 

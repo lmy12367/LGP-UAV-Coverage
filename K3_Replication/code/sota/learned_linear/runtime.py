@@ -23,6 +23,7 @@ from gpu_uav_planner import TensorizedGAPlanner
 from lgp_scorer import get_feature_names, make_human_prior_program_10d
 from main_V5 import _compute_advisor_J, _episode_cost_from_record
 from ppo_agent import PPOAgent
+from reevaluation import REEVALUATION_SCENES
 from runtime_utils import set_global_seed, update_stagnation_steps
 
 PROTOCOL = "learned_linear_cma_es_v1"
@@ -45,7 +46,7 @@ class BaselineConfig:
     planner_pop_size: int = 512
     planner_generations: int = 10
     audit_top_k: int = 4
-    audit_map_stems: tuple[str, ...] = ("308", "44", "296", "52")
+    audit_map_stems: tuple[str, ...] = REEVALUATION_SCENES
 
     def __post_init__(self):
         for name in ("population_size", "evals_per_candidate", "generations", "max_steps",

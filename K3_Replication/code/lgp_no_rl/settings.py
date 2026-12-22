@@ -1,11 +1,18 @@
 """Single High coverage experiment, no external weights or model files."""
 
+import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Mapping, Tuple
 
 import numpy as np
 import torch
+
+# Keep the local fixed-rate modules first when launched from lgp_no_rl/.
+_CODE_DIR = str(Path(__file__).resolve().parents[1])
+if _CODE_DIR not in sys.path:
+    sys.path.append(_CODE_DIR)
+from reevaluation import REEVALUATION_SCENES
 
 
 @dataclass(frozen=True)
@@ -26,7 +33,7 @@ class ExperimentConfig:
     planner_pop_size: int = 512
     planner_generations: int = 10
     post_filter_raw_top_k: int = 4
-    post_filter_full_map_stems: Tuple[str, ...] = ("308", "44", "296", "52")
+    post_filter_full_map_stems: Tuple[str, ...] = REEVALUATION_SCENES
     max_episodes: int = 320
     max_steps: int = 600
     checkpoint_interval: int = 80

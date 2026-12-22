@@ -28,6 +28,7 @@ from gpu_uav_env import DEVICE, GpuUAVEnvironment
 from gpu_uav_planner import TensorizedGAPlanner
 from main_V5 import _compute_advisor_J, _episode_cost_from_record
 from ppo_agent import PPOAgent
+from reevaluation import REEVALUATION_SCENES
 from runtime_utils import set_global_seed, update_stagnation_steps
 
 PROTOCOL = "ptrg_retrained_ppo_k3_v1"
@@ -40,7 +41,7 @@ class PTRGConfig:
     seed: int = 42
     max_episodes: int = 320
     audit_interval: int = 80
-    audit_map_stems: tuple[str, ...] = ("308", "44", "296", "52")
+    audit_map_stems: tuple[str, ...] = REEVALUATION_SCENES
     audit_seed: int = 42000
     max_steps: int = 600
     planner_horizon: int = 12

@@ -24,6 +24,7 @@ if str(CODE_DIR) not in sys.path:
 
 from gpu_uav_env import DEVICE, GpuUAVEnvironment
 from gpu_uav_planner import TensorizedGAPlanner
+from reevaluation import REEVALUATION_SCENES
 from runtime_utils import set_global_seed, update_stagnation_steps
 from coverage_target import K as REQUIRED_COVERAGE, validate_required_coverage
 from simple_linear.fixed_ga import FixedRateGAPlanner
@@ -54,7 +55,7 @@ class SimpleLinearConfig:
     planner_pop_size: int = 512
     planner_generations: int = 10
     audit_top_k: int = 4
-    audit_map_stems: tuple[str, ...] = ("308", "44", "296", "52")
+    audit_map_stems: tuple[str, ...] = REEVALUATION_SCENES
     p_crossover: float = .60
     p_mutation: float = .25
 

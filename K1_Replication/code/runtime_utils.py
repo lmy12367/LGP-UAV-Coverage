@@ -6,6 +6,8 @@ from typing import Any, Dict, Mapping, Optional, Tuple
 import numpy as np
 import torch
 
+from reevaluation import REEVALUATION_SCENES
+
 
 FORMAL_LGP_PROGRAM_KEY = "formal_best_lgp_program"
 
@@ -50,7 +52,7 @@ class ExperimentConfig:
     planner_pop_size: int = 512
     planner_generations: int = 10
     post_filter_raw_top_k: int = 4
-    post_filter_full_map_stems: Tuple[str, ...] = ("308", "44", "296", "52")
+    post_filter_full_map_stems: Tuple[str, ...] = REEVALUATION_SCENES
     max_episodes: int = 320
     max_steps: int = 600
     checkpoint_interval: int = 80

@@ -32,6 +32,7 @@ from lgp_scorer import (
     semantic_variance,
 )
 from ppo_agent import PPOAgent
+from reevaluation import reevaluation_paths
 from runtime_utils import (
     ExperimentConfig,
     experiment_ablation_dict,
@@ -975,6 +976,8 @@ def _save_training_checkpoint(
         "cuda_rng_state": torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None,
         "curriculum_rng_state": curriculum_rng.get_state(),
     }
+    if lgp_engine is not None:
+        ckpt_data["reevaluation_maps"] = list(config.post_filter_full_map_stems)
     torch.save(ckpt_data, os.path.join(run_dir, "training_checkpoint.pth"))
     torch.save(current_agent_state, os.path.join(run_dir, "ppo_latest_full.pth"))
 
@@ -1008,6 +1011,13 @@ def _load_training_checkpoint(run_dir, agent, lgp_engine, config: ExperimentConf
     checkpoint_protocol = ckpt.get("training_protocol_version")
     if checkpoint_protocol != TRAINING_PROTOCOL_VERSION or ckpt.get("required_coverage") != K:
         raise RuntimeError(f"Resume requires a K={K} checkpoint from {TRAINING_PROTOCOL_VERSION}.")
+    if lgp_engine is not None:
+        previous_maps = ckpt.get("reevaluation_maps")
+        if previous_maps is None:
+            print("[RESUME] This older checkpoint lacks the actual reevaluation scene IDs. "
+                  "Earlier training may have used a different subset.")
+        elif tuple(previous_maps) != tuple(config.post_filter_full_map_stems):
+            raise ValueError("Reevaluation scenes changed since the checkpoint.")
     saved_config = ckpt.get("experiment_config")
     if saved_config is not None:
         checkpoint_config = experiment_config_from_dict(saved_config, defaults=config)
@@ -1247,41 +1257,9 @@ def run_training(config: ExperimentConfig, json_paths=None):
     def _map_stem(path: str) -> str:
         return os.path.splitext(os.path.basename(path))[0]
 
-    def _unique_keep_order(paths):
-        out = []
-        seen = set()
-        for p in paths:
-            if p not in seen:
-                seen.add(p)
-                out.append(p)
-        return out
-
-    def _sort_maps_by_hardness(paths):
-        return sorted(paths, key=lambda p: (-envs[p].N_samples, _map_stem(p)))
-
     full_audit_maps = []
     if scorer_type == "lgp":
-        preferred_hard_stems = tuple(str(stem) for stem in config.post_filter_full_map_stems)
-        hard_by_stem = {_map_stem(p): p for p in hard_maps}
-        preferred_hard_maps = [
-            hard_by_stem[stem]
-            for stem in preferred_hard_stems
-            if stem in hard_by_stem
-        ]
-
-        remaining_hard_maps = [
-            p for p in _sort_maps_by_hardness(hard_maps)
-            if p not in preferred_hard_maps
-        ]
-
-        full_audit_maps = _unique_keep_order(preferred_hard_maps + remaining_hard_maps)[:4]
-        if len(full_audit_maps) < 4:
-            fill_maps = [
-                p for p in _sort_maps_by_hardness(json_paths)
-                if p not in full_audit_maps
-            ]
-            full_audit_maps = _unique_keep_order(full_audit_maps + fill_maps)[:4]
-
+        full_audit_maps = reevaluation_paths(config.post_filter_full_map_stems, json_paths)
         print(f"  post_filter_full_maps={[_map_stem(p) for p in full_audit_maps]}")
 
     def _episode_records_to_cost(records, program_tensor):
