@@ -1,0 +1,29 @@
+# Python caches and local environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+.env
+.env.*
+
+# Generated run outputs and local checkpoints
+results/
+runs/
+*.pt
+*.pth
+*.ckpt
+*.log
+
+# Local solver credentials
+*.lic
+copt.key
+copt.pem
+
+# Editor and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
