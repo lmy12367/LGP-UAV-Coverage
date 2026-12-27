@@ -1,10 +1,4 @@
-"""Shared rolling-GA search with the unused PPO critic call removed.
-
-Copied from TensorizedGAPlanner.plan; all candidate search, memory, adaptive
-horizon, simulation, repair and return logic are retained. Only the hypothetical
-state/critic block is replaced by a zero legacy argument. This local copy keeps
-existing Full LGP and other baseline files unchanged.
-"""
+"""Rolling-horizon genetic search for Simple Linear with fixed operator rates."""
 import torch
 from gpu_uav_planner import TensorizedGAPlanner
 

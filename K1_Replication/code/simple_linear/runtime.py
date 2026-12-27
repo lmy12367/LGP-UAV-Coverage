@@ -146,8 +146,6 @@ class SimpleLinearPlanner(FixedRateGAPlanner):
         norm_invalid, value_bonus, b_final_views,
         abs_photo_count, abs_score, abs_energy,
     ):
-        # Preserve the K3 Simple Linear feature definitions/scales, with K=1
-        # coverage statistics.
         # All features are computed from the same candidate outcomes and the
         # planning-start state; fixed PTRG terms are deliberately absent.
         pairs = float(self.env.static_angle_mask[:, :self.env.real_angle_count].sum().item())

@@ -1,4 +1,4 @@
-"""Run the original trainer under the published reference configuration."""
+"""Train Full LGP or Human Linear with the default settings for this coverage level."""
 import argparse
 from dataclasses import replace
 from pathlib import Path

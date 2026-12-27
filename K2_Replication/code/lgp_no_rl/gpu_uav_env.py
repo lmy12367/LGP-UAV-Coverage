@@ -348,13 +348,9 @@ class GpuUAVEnvironment:
         mean_cov = float(torch.clamp(self.sample_coverage_counts.float(), max=float(K)).mean().item()) / float(K) if self.N_samples > 0 else 0.0
         min_cov = float(self.sample_coverage_counts.min().item()) / float(K) if self.N_samples > 0 else 0.0
 
-        # === [V7.1 最终安全版 - 双端同步动态归一化] ===
-        # 已吸收 Gemini/GPT 全部意见：加下界保护 + steps真正放宽 + slack可调
-        baseline = max(float(self.tsp_baseline_energy), 500.0)   # GPT epsilon保护，防止极小 baseline 爆炸
-
+        baseline = max(float(self.tsp_baseline_energy), 500.0)
         energy_norm = min(1.0, float(self.total_energy.item()) / (baseline * 1.6))
         
-        # steps_norm 彻底解决 GPT 指出的 max() bug（大图 110 samples → 528 步，真正放宽）
         steps_norm = min(1.0, float(self.steps) / max(400.0, float(self.N_samples) * 4.8))
         
         phase_flag = float(self.phase)

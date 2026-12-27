@@ -1019,8 +1019,8 @@ def _load_training_checkpoint(run_dir, agent, lgp_engine, config: ExperimentConf
     if lgp_engine is not None:
         previous_maps = ckpt.get("reevaluation_maps")
         if previous_maps is None:
-            print("[RESUME] This older checkpoint lacks the actual reevaluation scene IDs. "
-                  "Earlier training may have used a different subset.")
+            print("[RESUME] The checkpoint contains no reevaluation scene IDs. "
+                  "The configured scene list cannot be verified.")
         elif tuple(previous_maps) != tuple(config.post_filter_full_map_stems):
             raise ValueError("Reevaluation scenes changed since the checkpoint.")
     saved_config = ckpt.get("experiment_config")
@@ -1544,7 +1544,7 @@ def run_training(config: ExperimentConfig, json_paths=None):
                     "hard_gain": float(info.get("hard_gain", 0.0)),
                     "surface_gain": float(info.get("surface_gain", 0.0)),
                     "p_crossover": p_crossover,
-                    "p_mutation": p_mutation,
+                    "p_mutation": p_mutation,  # Planner input. The default search caps it at 0.55.
                     "scorer_type": scorer_type,
                     "map": map_stem,
                     "tabu_hits": planner.short_tabu_hits,
