@@ -6,8 +6,6 @@ This package accompanies *Learning Symbolic Scoring Functions for Constrained Un
 
 Methods with four-scene reevaluation use `308`, `44`, `296`, and `52` by default.
 
-For the Full LGP model reported in the paper, set `post_filter_full_map_stems` in `code/runtime_utils.py` to `("308", "44", "np_building1", "building1")` before training.
-
 ## What the data cover
 
 The 26 JSON files in `data/test/building/` are the building-inspection subset of the 80 benchmark scenarios. The nine training files in `data/train/` are copies of nine of these same instances. The `training` column in `reference/instances.csv` identifies them. The remaining 17 building instances are outside the training set.
